@@ -30,6 +30,10 @@ jobs:
     - name: Run script
       run: python -m pytest tests/test_main.py
 
+    - name: Build Docker image
+      run: |
+        docker build -t personal-finance-tracker .
+
 
 
 
