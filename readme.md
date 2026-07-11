@@ -1,6 +1,6 @@
 # Personal Finance Tracker
 
-A simple FastAPI-based expense tracking application, built as an end-to-end DevOps learning project. This repo demonstrates a complete pipeline from local development to a fully containerized, orchestrated deployment — covering CI/CD, containerization, and Kubernetes.
+A FastAPI-based expense tracking application with a simple web dashboard, built as an end-to-end DevOps learning project. This repo demonstrates a complete pipeline from local development to a fully containerized, orchestrated deployment — covering CI/CD, containerization, and Kubernetes.
 
 ## Architecture
 
@@ -28,6 +28,7 @@ Kubernetes Cluster (kind)
 | Layer | Tool |
 |---|---|
 | Application | Python, FastAPI |
+| Frontend | Jinja2 templates, HTML/CSS |
 | Testing | Pytest |
 | Containerization | Docker |
 | CI/CD | GitHub Actions |
@@ -37,26 +38,34 @@ Kubernetes Cluster (kind)
 
 ## Features
 
-- REST API for logging and viewing expenses
+- Web dashboard for logging and viewing expenses, with running total
+- REST API for programmatic access to expenses
 - `/health` endpoint for health checks (used for readiness in Kubernetes)
 - Automated testing on every push
 - Automated Docker image build and publish on every push
 - Deployed to a local Kubernetes cluster with proper Ingress-based routing (no reliance on `kubectl port-forward` for access)
+- Verified rolling updates: a UI code change was built, published via CI, and rolled out to running pods with zero downtime
 
-## API Endpoints
+## Routes
 
 | Method | Endpoint | Description |
 |---|---|---|
+| GET | `/` | Web dashboard — view expenses and running total |
+| POST | `/add` | Add an expense via the dashboard form |
 | GET | `/health` | Returns application health status |
-| POST | `/expenses` | Add a new expense |
-| GET | `/expenses` | List all expenses |
+| POST | `/expenses` | Add a new expense (JSON API) |
+| GET | `/expenses` | List all expenses (JSON API) |
 
 ## Project Structure
 
 ```
 personal-finance-tracker/
 ├── app/
-│   └── main.py              # FastAPI application
+│   └── main.py              # FastAPI application (routes + logic)
+├── templates/
+│   └── index.html           # Dashboard UI (Jinja2 template)
+├── static/
+│   └── style.css            # Dashboard styling
 ├── tests/
 │   └── test_main.py         # Pytest test suite
 ├── k8s/
@@ -80,7 +89,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Visit `http://localhost:8000/docs` for interactive API documentation.
+Visit `http://localhost:8000/` for the dashboard, or `http://localhost:8000/docs` for interactive API documentation.
 
 ## Running Tests
 
@@ -95,7 +104,7 @@ docker build -t personal-finance-tracker .
 docker run -p 8000:80 personal-finance-tracker
 ```
 
-Test it:
+Visit `http://localhost:8000/` to see the dashboard, or test the API directly:
 ```bash
 curl http://localhost:8000/health
 ```
@@ -161,21 +170,42 @@ kubectl apply -f k8s/ingress.yml
 **5. Access the app:**
 
 ```bash
-curl http://localhost/health
+curl http://localhost/
 ```
+Or open `http://localhost/` in a browser to see the dashboard.
+
+## Demonstrating a Rolling Update
+
+To simulate a real deployment update:
+
+1. Make a code change (e.g., to `app/main.py` or the templates)
+2. Push to `master` — GitHub Actions automatically tests, builds, and publishes a new image to `ghcr.io`
+3. Trigger a rollout on the running cluster:
+   ```bash
+   kubectl rollout restart deployment finance-tracker-app-deployment
+   ```
+4. Watch pods update with zero downtime:
+   ```bash
+   kubectl get pods -w
+   ```
+
+This was tested end-to-end: adding the dashboard UI, publishing via CI, and rolling it out to the live cluster without interrupting service.
 
 ## What This Project Demonstrates
 
-- Writing and containerizing a REST API with health checks suitable for orchestration
+- Building a REST API with a server-rendered web UI (FastAPI + Jinja2) alongside JSON endpoints
+- Writing health checks suitable for container orchestration
 - Building a CI/CD pipeline that tests, builds, and publishes container images automatically
 - Debugging real Docker networking issues (host binding, port mapping)
 - Writing correct Kubernetes manifests (Deployment, Service, Ingress) from scratch
 - Understanding and resolving kind-specific networking constraints for Ingress traffic
 - Managing GitHub token scopes and permissions for CI/CD workflows
+- Performing a zero-downtime rolling update triggered by a real code change, from push to live cluster
 
 ## Future Improvements
 
-- Replace in-memory storage with a persistent PostgreSQL database (StatefulSet + PVC)
+- Replace in-memory storage with a persistent PostgreSQL database (StatefulSet + PVC) — currently expenses are lost on pod restart
 - Externalize configuration using ConfigMaps and Secrets
 - Add a CronJob for scheduled monthly expense summaries
 - Add horizontal pod autoscaling and resource limits
+- Add expense editing/deletion and category-based filtering in the UI
