@@ -1,0 +1,23 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: finance-tracker-app-deployment
+  labels:
+    app: finance-tracker-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: finance-tracker-app
+  template:
+    metadata:
+      labels:
+        app: finance-tracker-app
+    spec:
+      containers:
+       - name: finance-tracker-app-container
+         image: ghcr.io/syedikram00/personal-finance-tracker:latest
+         ports:
+           -  containerPort: 80
+
+
