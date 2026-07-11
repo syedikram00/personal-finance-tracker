@@ -1,0 +1,60 @@
+body {
+    font-family: -apple-system, sans-serif;
+    background: #f4f5f7;
+    margin: 0;
+    padding: 40px 20px;
+}
+.container {
+    max-width: 500px;
+    margin: 0 auto;
+}
+h1 {
+    text-align: center;
+}
+.total-card {
+    background: #2d2d2d;
+    color: white;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+.total-card h2 {
+    margin: 5px 0 0;
+    font-size: 32px;
+}
+.expense-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.expense-form input, .expense-form select {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+.expense-form button {
+    background: #2d2d2d;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.expense-item {
+    background: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+.category {
+    color: #888;
+    font-size: 14px;
+}
+.amount {
+    font-weight: bold;
+}
